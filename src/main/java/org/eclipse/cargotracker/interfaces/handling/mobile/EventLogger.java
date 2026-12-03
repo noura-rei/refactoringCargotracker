@@ -16,7 +16,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import org.eclipse.cargotracker.application.ApplicationEvents;
+import org.eclipse.cargotracker.application.HandlingEventRegistrationAttempt;
+import org.eclipse.cargotracker.application.HandlingEventRegistrationEvents;
 import org.eclipse.cargotracker.application.util.DateConverter;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
@@ -29,7 +30,6 @@ import org.eclipse.cargotracker.domain.model.location.UnLocode;
 import org.eclipse.cargotracker.domain.model.voyage.Voyage;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageRepository;
-import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAttempt;
 import org.primefaces.event.FlowEvent;
 
 @Named
@@ -41,7 +41,7 @@ public class EventLogger implements Serializable {
   @Inject private CargoRepository cargoRepository;
   @Inject private LocationRepository locationRepository;
   @Inject private VoyageRepository voyageRepository;
-  @Inject private ApplicationEvents applicationEvents;
+  @Inject private HandlingEventRegistrationEvents registrationEvents;
   @Inject private FacesContext context;
 
   private List<SelectItem> trackingIds;
@@ -205,7 +205,7 @@ public class EventLogger implements Serializable {
         new HandlingEventRegistrationAttempt(
             LocalDateTime.now(), completionTime, trackingId, voyage, eventType, location);
 
-    applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);
+    registrationEvents.receivedHandlingEventRegistrationAttempt(attempt);
 
     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Event submitted", ""));
   }

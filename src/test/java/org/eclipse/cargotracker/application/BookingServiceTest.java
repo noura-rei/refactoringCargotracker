@@ -53,6 +53,8 @@ import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaHandlingEventR
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaLocationRepository;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaVoyageRepository;
 import org.eclipse.cargotracker.infrastructure.routing.ExternalRoutingService;
+import org.eclipse.cargotracker.infrastructure.routing.GraphTraversalClient;
+import org.eclipse.cargotracker.infrastructure.routing.TransitPathTranslator;
 import org.eclipse.pathfinder.api.GraphTraversalService;
 import org.eclipse.pathfinder.api.TransitEdge;
 import org.eclipse.pathfinder.api.TransitPath;
@@ -138,6 +140,8 @@ public class BookingServiceTest {
             .addClass(JpaHandlingEventRepository.class)
             .addClass(JpaLocationRepository.class)
             .addClass(ExternalRoutingService.class)
+            .addClass(GraphTraversalClient.class)
+            .addClass(TransitPathTranslator.class)
             .addClass(LoggerProducer.class)
             // Interface components
             .addClass(TransitPath.class)

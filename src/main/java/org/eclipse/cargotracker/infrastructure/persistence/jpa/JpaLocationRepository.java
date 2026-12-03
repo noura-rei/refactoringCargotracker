@@ -2,6 +2,7 @@ package org.eclipse.cargotracker.infrastructure.persistence.jpa;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import java.io.Serializable;
 import java.util.List;
@@ -18,10 +19,14 @@ public class JpaLocationRepository implements LocationRepository, Serializable {
 
   @Override
   public Location find(UnLocode unLocode) {
-    return entityManager
-        .createNamedQuery("Location.findByUnLocode", Location.class)
-        .setParameter("unLocode", unLocode)
-        .getSingleResult();
+    try {
+      return entityManager
+          .createNamedQuery("Location.findByUnLocode", Location.class)
+          .setParameter("unLocode", unLocode)
+          .getSingleResult();
+    } catch (NoResultException exception) {
+      return null;
+    }
   }
 
   @Override

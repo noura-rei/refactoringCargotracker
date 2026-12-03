@@ -7,9 +7,9 @@ import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.MessageListener;
 import jakarta.jms.ObjectMessage;
+import org.eclipse.cargotracker.application.HandlingEventRegistrationAttempt;
 import org.eclipse.cargotracker.application.HandlingEventService;
 import org.eclipse.cargotracker.domain.model.handling.CannotCreateHandlingEventException;
-import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAttempt;
 
 /** Consumes handling event registration attempt messages and delegates to proper registration. */
 @MessageDriven(
@@ -28,6 +28,10 @@ public class HandlingEventRegistrationAttemptConsumer implements MessageListener
   @Override
   public void onMessage(Message message) {
     try {
+      if (!(message instanceof ObjectMessage)) {
+        throw new IllegalArgumentException(
+            "Expected an ObjectMessage containing a handling event registration attempt.");
+      }
       ObjectMessage objectMessage = (ObjectMessage) message;
       HandlingEventRegistrationAttempt attempt =
           (HandlingEventRegistrationAttempt) objectMessage.getObject();

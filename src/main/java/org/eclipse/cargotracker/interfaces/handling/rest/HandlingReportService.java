@@ -8,13 +8,13 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import java.time.LocalDateTime;
-import org.eclipse.cargotracker.application.ApplicationEvents;
+import org.eclipse.cargotracker.application.HandlingEventRegistrationAttempt;
+import org.eclipse.cargotracker.application.HandlingEventRegistrationEvents;
 import org.eclipse.cargotracker.application.util.DateConverter;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.location.UnLocode;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
-import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAttempt;
 
 /**
  * This REST end-point implementation performs basic validation and parsing of incoming data, and in
@@ -25,7 +25,7 @@ import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAtt
 @Path("/handling")
 public class HandlingReportService {
 
-  @Inject private ApplicationEvents applicationEvents;
+  @Inject private HandlingEventRegistrationEvents registrationEvents;
 
   @POST
   @Path("/reports")
@@ -48,6 +48,6 @@ public class HandlingReportService {
         new HandlingEventRegistrationAttempt(
             LocalDateTime.now(), completionTime, trackingId, voyageNumber, type, unLocode);
 
-    applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);
+    registrationEvents.receivedHandlingEventRegistrationAttempt(attempt);
   }
 }

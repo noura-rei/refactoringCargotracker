@@ -1,4 +1,4 @@
-package org.eclipse.cargotracker.interfaces.handling;
+package org.eclipse.cargotracker.application;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

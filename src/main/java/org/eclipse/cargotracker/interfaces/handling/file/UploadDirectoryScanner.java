@@ -12,7 +12,7 @@ import jakarta.ejb.TransactionManagementType;
  * Periodically scans a certain directory for files and attempts to parse handling event
  * registrations from the contents by calling a batch job.
  *
- * <p>Files that fail to parse are moved into a separate directory, successful files are deleted.
+ * <p>Failed lines are written to a failed file, and processed input files are deleted.
  */
 @Stateless
 @PermitAll

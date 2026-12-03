@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
-import org.eclipse.cargotracker.application.ApplicationEvents;
 import org.eclipse.cargotracker.application.BookingService;
 import org.eclipse.cargotracker.application.CargoInspectionService;
 import org.eclipse.cargotracker.application.HandlingEventService;
@@ -49,14 +48,6 @@ public class CargoLifecycleScenarioTest {
   CargoRepository cargoRepository;
   LocationRepository locationRepository;
   VoyageRepository voyageRepository;
-
-  /**
-   * This interface is part of the application layer, and defines a number of events that occur
-   * during aplication execution. It is used for message-driving and is implemented using JMS.
-   *
-   * <p>In this test it is stubbed with synchronous calls.
-   */
-  ApplicationEvents applicationEvents;
 
   /**
    * These three components all belong to the application layer, and map against use cases of the
@@ -390,7 +381,6 @@ public class CargoLifecycleScenarioTest {
           }
         };
 
-    //        applicationEvents = new SynchronousApplicationEventsStub();
     // In-memory implementations of the repositories
     //        handlingEventRepository = new HandlingEventRepositoryInMem();
     //        cargoRepository = new CargoRepositoryInMem();
@@ -400,14 +390,14 @@ public class CargoLifecycleScenarioTest {
     // infrastructure
     //        handlingEventFactory = new HandlingEventFactory(cargoRepository, voyageRepository,
     // locationRepository);
-    //        cargoInspectionService = new CargoInspectionServiceImpl(applicationEvents,
+    //        cargoInspectionService = new CargoInspectionServiceImpl(cargoEvents,
     // cargoRepository, handlingEventRepository);
     //        handlingEventService = new DefaultHandlingEventService(handlingEventRepository,
-    // applicationEvents, handlingEventFactory);
+    // cargoEvents, handlingEventFactory);
     //        bookingService = new BookingServiceImpl(cargoRepository, locationRepository,
     // routingService);
     // Circular dependency when doing synchrounous calls
-    //        ((SynchronousApplicationEventsStub)
-    // applicationEvents).setCargoInspectionService(cargoInspectionService);
+    //        ((SynchronousCargoEventsStub) cargoEvents)
+    //            .setCargoInspectionService(cargoInspectionService);
   }
 }

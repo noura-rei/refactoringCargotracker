@@ -3,7 +3,7 @@ package org.eclipse.cargotracker.interfaces.booking.web;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 
 /**
@@ -20,7 +20,7 @@ import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 @RequestScoped
 public class CargoDetails {
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
 
   private String trackingId;
   private CargoRoute cargo;
@@ -38,6 +38,6 @@ public class CargoDetails {
   }
 
   public void load() {
-    cargo = bookingServiceFacade.loadCargoForRouting(trackingId);
+    cargo = cargoQueryFacade.loadCargoForRouting(trackingId);
   }
 }

@@ -4,7 +4,7 @@ import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import java.time.LocalDateTime;
 import java.util.logging.Logger;
-import org.eclipse.cargotracker.application.ApplicationEvents;
+import org.eclipse.cargotracker.application.CargoEvents;
 import org.eclipse.cargotracker.application.HandlingEventService;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.handling.CannotCreateHandlingEventException;
@@ -17,7 +17,7 @@ import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 @Stateless
 public class DefaultHandlingEventService implements HandlingEventService {
 
-  @Inject private ApplicationEvents applicationEvents;
+  @Inject private CargoEvents cargoEvents;
   @Inject private HandlingEventRepository handlingEventRepository;
   @Inject private HandlingEventFactory handlingEventFactory;
   @Inject private Logger logger;
@@ -49,7 +49,7 @@ public class DefaultHandlingEventService implements HandlingEventService {
     handlingEventRepository.store(event);
 
     /* Publish an event stating that a cargo has been handled. */
-    applicationEvents.cargoWasHandled(event);
+    cargoEvents.cargoWasHandled(event);
 
     logger.info("Registered handling event");
   }

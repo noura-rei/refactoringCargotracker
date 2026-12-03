@@ -36,6 +36,9 @@ public class CargoHandledConsumer implements MessageListener {
   @Override
   public void onMessage(Message message) {
     try {
+      if (!(message instanceof TextMessage)) {
+        throw new IllegalArgumentException("Expected a TextMessage containing a tracking ID.");
+      }
       TextMessage textMessage = (TextMessage) message;
       String trackingIdString = textMessage.getText();
 

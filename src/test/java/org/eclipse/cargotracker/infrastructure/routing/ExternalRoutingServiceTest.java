@@ -1,78 +1,84 @@
 package org.eclipse.cargotracker.infrastructure.routing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
+import java.lang.reflect.Field;
 import java.util.List;
-import org.eclipse.cargotracker.domain.model.cargo.Cargo;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.RouteSpecification;
-import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.location.Location;
-import org.eclipse.cargotracker.domain.model.location.SampleLocations;
+import org.eclipse.cargotracker.domain.model.location.UnLocode;
+import org.eclipse.pathfinder.api.TransitPath;
+import org.junit.jupiter.api.Test;
 
-public class ExternalRoutingServiceTest {
+class ExternalRoutingServiceTest {
 
-  private ExternalRoutingService externalRoutingService;
+  @Test
+  void fetchRoutesForSpecification_translatesAndFiltersRoutes() throws Exception {
+    GraphTraversalClient client = mock(GraphTraversalClient.class);
+    TransitPathTranslator translator = mock(TransitPathTranslator.class);
+    Logger logger = mock(Logger.class);
+    TransitPath matchingPath = new TransitPath();
+    TransitPath rejectedPath = new TransitPath();
+    List<TransitPath> paths = List.of(matchingPath, rejectedPath);
+    Itinerary matchingItinerary = mock(Itinerary.class);
+    Itinerary rejectedItinerary = mock(Itinerary.class);
+    Location origin = mock(Location.class);
+    Location destination = mock(Location.class);
+    RouteSpecification specification = mock(RouteSpecification.class);
+    when(origin.getUnLocode()).thenReturn(new UnLocode("USCHI"));
+    when(destination.getUnLocode()).thenReturn(new UnLocode("USDAL"));
+    when(specification.getOrigin()).thenReturn(origin);
+    when(specification.getDestination()).thenReturn(destination);
+    when(client.findRoutes("USCHI", "USDAL")).thenReturn(paths);
+    when(translator.translate(matchingPath)).thenReturn(matchingItinerary);
+    when(translator.translate(rejectedPath)).thenReturn(rejectedItinerary);
+    when(specification.isSatisfiedBy(matchingItinerary)).thenReturn(true);
+    when(specification.isSatisfiedBy(rejectedItinerary)).thenReturn(false);
+    ExternalRoutingService service = service(client, translator, logger);
 
-  //    private VoyageRepository voyageRepository;
+    List<Itinerary> result = service.fetchRoutesForSpecification(specification);
 
-  //    protected void setUp() throws Exception {
-  //        externalRoutingService = new ExternalRoutingService();
-  //        LocationRepository locationRepository = new LocationRepositoryInMem();
-  //        externalRoutingService.setLocationRepository(locationRepository);
-  //
-  //        voyageRepository = createMock(VoyageRepository.class);
-  //        externalRoutingService.setVoyageRepository(voyageRepository);
-  //
-  //        GraphTraversalService graphTraversalService = new GraphTraversalServiceImpl(new
-  // GraphDAO() {
-  //            public List<String> listLocations() {
-  //                return Arrays.asList(SampleLocations.TOKYO.getUnLocode().getIdString(),
-  // SampleLocations.STOCKHOLM.getUnLocode().getIdString(),
-  // SampleLocations.GOTHENBURG.getUnLocode().getIdString());
-  //            }
-  //
-  //            public void storeCarrierMovementId(String cmId, String from, String to) {
-  //            }
-  //        });
-  //        externalRoutingService.setGraphTraversalService(graphTraversalService);
-  //    }
-  // TODO [TDD] this test belongs in com.pathfinder
-  public void testCalculatePossibleRoutes() {
-    TrackingId trackingId = new TrackingId("ABC");
-    RouteSpecification routeSpecification =
-        new RouteSpecification(SampleLocations.HONGKONG, SampleLocations.HELSINKI, LocalDate.now());
-    Cargo cargo = new Cargo(trackingId, routeSpecification);
+    assertEquals(List.of(matchingItinerary), result);
+    verify(logger)
+        .log(Level.FINE, "Received itinerary that did not satisfy the route specification");
+  }
 
-    //
-    // expect(voyageRepository.find(isA(VoyageNumber.class))).andStubReturn(SampleVoyages.CM002);
-    //
-    //        replay(voyageRepository);
+  @Test
+  void fetchRoutesForSpecification_withNoExternalPaths_returnsEmptyList() throws Exception {
+    GraphTraversalClient client = mock(GraphTraversalClient.class);
+    Location origin = mock(Location.class);
+    Location destination = mock(Location.class);
+    RouteSpecification specification = mock(RouteSpecification.class);
+    when(origin.getUnLocode()).thenReturn(new UnLocode("USCHI"));
+    when(destination.getUnLocode()).thenReturn(new UnLocode("USDAL"));
+    when(specification.getOrigin()).thenReturn(origin);
+    when(specification.getDestination()).thenReturn(destination);
+    when(client.findRoutes("USCHI", "USDAL")).thenReturn(List.of());
+    ExternalRoutingService service =
+        service(client, mock(TransitPathTranslator.class), mock(Logger.class));
 
-    List<Itinerary> candidates =
-        externalRoutingService.fetchRoutesForSpecification(routeSpecification);
-    assertNotNull(candidates);
+    assertEquals(List.of(), service.fetchRoutesForSpecification(specification));
+  }
 
-    // Cargo origin and start of first leg should match
-    // Cargo final destination and last leg stop should match
-    // Assert that all legs are connected
-    candidates.stream()
-        .map(Itinerary::getLegs)
-        .forEach(
-            legs -> {
-              assertNotNull(legs);
-              assertFalse(legs.isEmpty());
-              assertEquals(cargo.getOrigin(), legs.get(0).getLoadLocation());
-              Location lastLegStop = legs.get(legs.size() - 1).getUnloadLocation();
-              assertEquals(cargo.getRouteSpecification().getDestination(), lastLegStop);
-              for (int i = 0; i < legs.size() - 1; i++) {
-                assertEquals(legs.get(i).getUnloadLocation(), legs.get(i + 1).getLoadLocation());
-              }
-            });
+  private static ExternalRoutingService service(
+      GraphTraversalClient client, TransitPathTranslator translator, Logger logger)
+      throws Exception {
+    ExternalRoutingService service = new ExternalRoutingService();
+    setField(service, "graphTraversalClient", client);
+    setField(service, "transitPathTranslator", translator);
+    setField(service, "logger", logger);
+    return service;
+  }
 
-    //        verify(voyageRepository);
+  private static void setField(Object target, String name, Object value) throws Exception {
+    Field field = target.getClass().getDeclaredField(name);
+    field.setAccessible(true);
+    field.set(target, value);
   }
 }

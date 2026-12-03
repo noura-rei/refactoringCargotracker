@@ -2,12 +2,6 @@ package org.eclipse.cargotracker.infrastructure.messaging.jms;
 
 import jakarta.ejb.ActivationConfigProperty;
 import jakarta.ejb.MessageDriven;
-import jakarta.inject.Inject;
-import jakarta.jms.JMSException;
-import jakarta.jms.Message;
-import jakarta.jms.MessageListener;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @MessageDriven(
     activationConfig = {
@@ -18,19 +12,10 @@ import java.util.logging.Logger;
           propertyName = "destinationLookup",
           propertyValue = "java:app/jms/RejectedRegistrationAttemptsQueue")
     })
-public class RejectedRegistrationAttemptsConsumer implements MessageListener {
-
-  @Inject private Logger logger;
+public class RejectedRegistrationAttemptsConsumer extends AbstractCargoMessageConsumer {
 
   @Override
-  public void onMessage(Message message) {
-    try {
-      logger.log(
-          Level.INFO,
-          "Rejected registration attempt of cargo with tracking ID {0}.",
-          message.getBody(String.class));
-    } catch (JMSException ex) {
-      logger.log(Level.WARNING, "Error processing message.", ex);
-    }
+  protected String logMessage() {
+    return "Rejected registration attempt of cargo with tracking ID {0}.";
   }
 }
