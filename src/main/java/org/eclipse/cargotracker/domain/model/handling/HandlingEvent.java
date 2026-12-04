@@ -369,7 +369,7 @@ public class HandlingEvent implements Serializable {
 
     private final boolean voyageRequired;
 
-    private Type(boolean voyageRequired) {
+    Type(boolean voyageRequired) {
       this.voyageRequired = voyageRequired;
     }
 
@@ -388,7 +388,7 @@ public class HandlingEvent implements Serializable {
     }
 
     public boolean sameValueAs(Type other) {
-      return other != null && this.equals(other);
+      return this == other;
     }
   }
 }
