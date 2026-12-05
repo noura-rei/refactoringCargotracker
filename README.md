@@ -178,10 +178,23 @@ Design choices: controllers depend only on the service interfaces (dependency in
 
 Small clean-ups reported by PMD (unnecessary modifiers, redundant null check) were also fixed; they are cosmetic and unrelated to the design work above.
 
+
 ### 3.3 `infrastructure` and `interfaces` packages
 
-> **TODO (teammate):** For each refactoring, give the problem found, the technique or pattern applied, the principle involved and the result (same table as above). Mention the files concerned.
+| # | Problem (smell) | Technique / pattern | Principle | Result |
+|---|---|---|---|---|
+| 1 | `ExternalRoutingService` combined HTTP communication, external response translation, domain lookups, route filtering, and REST client lifecycle management | **Adapter / outbound adapter decomposition**: introduced `GraphTraversalClient` and `TransitPathTranslator` | Single Responsibility | HTTP communication is separated from domain-specific route translation |
+| 2 | `JmsApplicationEvents` grouped different outbound application events in one class | **Responsibility decomposition**: introduced `JmsCargoEvents`, `JmsHandlingEventRegistrationEvents`, and shared `JmsEventSender` | Single Responsibility | Event-specific publishing responsibilities are separated while reusing the JMS sending mechanism |
+| 3 | Inbound log-only JMS consumers repeated message-handling and logging structures | **Template Method pattern**: introduced `AbstractCargoMessageConsumer` to centralize `onMessage` and common exception handling | Single Responsibility, code reuse | Common consumer behavior is centralized; concrete consumers provide their own `logMessage()` implementation |
+| 4 | `BookingServiceFacade` exposed unrelated booking, query, and routing operations through one broad contract | **Facade decomposition** into `CargoBookingFacade`, `CargoQueryFacade`, and `CargoRoutingFacade`, with corresponding default implementations | Interface Segregation | Clients can depend on smaller contracts corresponding to their responsibilities |
+| 5 | DTO construction and presentation formatting were mixed with facade or web-facing responsibilities | **Assembler pattern**: introduced or reorganized `LegDtoAssembler`, `CargoRouteDtoAssembler`, `CargoStatusDtoAssembler`, and `TrackingEventsDtoAssembler`; extracted `CargoStatusText` | Single Responsibility | DTO construction, date formatting, and status-text presentation are separated from application orchestration |
+| 6 | `EventItemReader` mixed line parsing with file iteration; `EventItemWriter` mixed event publishing, lifecycle management, and archive writing | **Responsibility extraction**: introduced `EventLineParser`, `EventArchive`, and `JobFileAppender` | Single Responsibility | Parsing and archive-writing responsibilities are separated, making line parsing easier to test |
 
+The refactoring also introduced `CargoResource`, integrating the REST endpoints with `CargoQueryFacade` and `CargoBookingFacade`. Existing endpoints, validation, HTTP responses, DTOs, and error handling were preserved.
+
+Additional clean-ups included making `CargoStatus` and `TrackingEvents` serializable, removing the unused `CargoRoute.nextLocation` property, and adjusting repository lookup behavior when `NoResultException` occurs.
+
+The changes improve responsibility separation and interface segregation, but do not eliminate all concrete dependencies or coupling to external DTO and JMS APIs.
 ### 3.4 Testing
 
 - **Integration tests** (Arquillian + Payara Micro): `BookingServiceTest` covers booking, route assignment, destination and deadline changes.
