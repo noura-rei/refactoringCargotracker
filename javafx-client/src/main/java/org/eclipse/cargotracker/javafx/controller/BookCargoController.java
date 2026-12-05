@@ -1,6 +1,7 @@
 package org.eclipse.cargotracker.javafx.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -58,6 +59,34 @@ public class BookCargoController {
         c -> new ReadOnlyStringWrapper(c.getValue().arrivalDeadline().toString()));
 
     cargoTable.setItems(model.getCargos()); // binding: the table follows the model
+    loadCargos();
+  }
+
+  private void loadCargos() {
+    Task<List<CargoSummary>> task =
+        new Task<>() {
+          @Override
+          protected List<CargoSummary> call() {
+            return service.listCargos();
+          }
+        };
+    task.setOnSucceeded(
+        e -> {
+          model.getCargos().setAll(task.getValue());
+          statusLabel.setText("Loaded " + task.getValue().size() + " cargos.");
+          bookButton.setDisable(false);
+        });
+    task.setOnFailed(
+        e -> {
+          statusLabel.setText("Error: " + task.getException().getMessage());
+          bookButton.setDisable(false);
+        });
+
+    bookButton.setDisable(true);
+    statusLabel.setText("Loading cargos...");
+    Thread thread = new Thread(task, "load-cargos");
+    thread.setDaemon(true);
+    thread.start();
   }
 
   @FXML
