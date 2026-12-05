@@ -18,8 +18,7 @@ public class App extends Application {
   public void start(Stage stage) throws IOException {
     String apiUrl =
         System.getenv()
-            .getOrDefault(
-                "CARGO_TRACKER_API_URL", "http://localhost:8080/cargo-tracker/rest");
+            .getOrDefault("CARGO_TRACKER_API_URL", "http://localhost:8080/rest");
     CargoService service = new RestCargoService(apiUrl);
     CargoListModel model = new CargoListModel();
 

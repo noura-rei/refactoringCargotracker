@@ -14,7 +14,7 @@ MVC layout
 - service/     CargoService (interface), InMemoryCargoService (for offline use), RestCargoService
 - App.java     composition root: chooses the service, injects it into the controller
 
-The app uses the server REST API at `http://localhost:8080/cargo-tracker/rest` by default.
+The app uses the server REST API at `http://localhost:8080/rest` by default.
 Start the Cargo Tracker backend first. To use a different REST base URL, set
-`CARGO_TRACKER_API_URL` (for example, `http://localhost:9090/cargo-tracker/rest`) before starting
-the JavaFX app. The client loads the existing cargo list and sends new bookings to `/cargos`.
+`CARGO_TRACKER_API_URL` (for example, `http://localhost:8082/rest`) before starting the JavaFX app.
+The client loads the existing cargo list and sends new bookings to `/cargos`.

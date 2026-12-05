@@ -39,7 +39,7 @@ class RestCargoServiceTest {
         exchange -> {
           byte[] response =
               """
-              [{"trackingId":"ABC123","originCode":"SESTO","finalDestinationCode":"FIHEL","arrivalDeadline":"2027-03-03"}]
+              [{"trackingId":"ABC123","originCode":"SESTO","finalDestinationCode":"FIHEL","arrivalDeadline":"3/3/2027"}]
               """
                   .getBytes(StandardCharsets.UTF_8);
           exchange.getResponseHeaders().add("Content-Type", "application/json");

@@ -12,8 +12,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.eclipse.cargotracker.javafx.model.CargoSummary;
 
 /**
@@ -23,6 +26,8 @@ import org.eclipse.cargotracker.javafx.model.CargoSummary;
 public class RestCargoService implements CargoService {
 
   private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
+  private static final DateTimeFormatter API_DATE_FORMAT =
+      DateTimeFormatter.ofPattern("M/d/uuuu", Locale.US);
 
   private final HttpClient http =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -74,7 +79,7 @@ public class RestCargoService implements CargoService {
               requiredString(cargo, "trackingId"),
               requiredString(cargo, "originCode"),
               requiredString(cargo, "finalDestinationCode"),
-              LocalDate.parse(requiredString(cargo, "arrivalDeadline"))));
+              parseArrivalDeadline(requiredString(cargo, "arrivalDeadline"))));
     }
     return List.copyOf(cargos);
   }
@@ -134,6 +139,19 @@ public class RestCargoService implements CargoService {
           "Cargo Tracker API response is missing the '" + property + "' field.");
     }
     return value.getAsString();
+  }
+
+  private static LocalDate parseArrivalDeadline(String value) {
+    try {
+      return LocalDate.parse(value, API_DATE_FORMAT);
+    } catch (DateTimeParseException e) {
+      try {
+        return LocalDate.parse(value);
+      } catch (DateTimeParseException isoDateError) {
+        throw new IllegalStateException(
+            "Cargo Tracker API returned an invalid arrival deadline: " + value, isoDateError);
+      }
+    }
   }
 
   private static String errorMessage(String body) {
