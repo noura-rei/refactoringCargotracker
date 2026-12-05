@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.eclipse.cargotracker.application.util.DateConverter;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
-import org.eclipse.cargotracker.domain.model.cargo.Delivery;
 import org.eclipse.cargotracker.domain.model.cargo.HandlingActivity;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoStatus;
@@ -17,6 +16,7 @@ import org.eclipse.cargotracker.interfaces.booking.facade.dto.TrackingEvents;
 public class CargoStatusDtoAssembler {
 
   @Inject private TrackingEventsDtoAssembler assembler;
+  @Inject private CargoStatusText cargoStatusText;
 
   public CargoStatus toDto(Cargo cargo, List<HandlingEvent> handlingEvents) {
     List<TrackingEvents> trackingEvents;
@@ -29,30 +29,11 @@ public class CargoStatusDtoAssembler {
     return new CargoStatus(
         cargo.getTrackingId().getIdString(),
         cargo.getRouteSpecification().getDestination().getName(),
-        getCargoStatusText(cargo),
+        cargoStatusText.forTransportStatus(cargo.getDelivery()),
         cargo.getDelivery().isMisdirected(),
         getEta(cargo),
         getNextExpectedActivity(cargo),
         trackingEvents);
-  }
-
-  private String getCargoStatusText(Cargo cargo) {
-    Delivery delivery = cargo.getDelivery();
-
-    switch (delivery.getTransportStatus()) {
-      case IN_PORT:
-        return "In port " + delivery.getLastKnownLocation().getName();
-      case ONBOARD_CARRIER:
-        return "Onboard voyage " + delivery.getCurrentVoyage().getVoyageNumber().getIdString();
-      case CLAIMED:
-        return "Claimed";
-      case NOT_RECEIVED:
-        return "Not received";
-      case UNKNOWN:
-        return "Unknown";
-      default:
-        return "[Unknown status]"; // Should never happen.
-    }
   }
 
   private String getEta(Cargo cargo) {

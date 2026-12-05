@@ -1,8 +1,6 @@
 package org.eclipse.cargotracker.interfaces.booking.facade.dto;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
-import org.eclipse.cargotracker.application.util.DateConverter;
 
 /** DTO for a leg in an itinerary. */
 public class Leg implements Serializable {
@@ -14,17 +12,12 @@ public class Leg implements Serializable {
   private final String loadTime;
   private final String unloadTime;
 
-  public Leg(
-      String voyageNumber,
-      Location from,
-      Location to,
-      LocalDateTime loadTime,
-      LocalDateTime unloadTime) {
+  public Leg(String voyageNumber, Location from, Location to, String loadTime, String unloadTime) {
     this.voyageNumber = voyageNumber;
     this.from = from;
     this.to = to;
-    this.loadTime = DateConverter.toString(loadTime);
-    this.unloadTime = DateConverter.toString(unloadTime);
+    this.loadTime = loadTime;
+    this.unloadTime = unloadTime;
   }
 
   public String getVoyageNumber() {

@@ -1,9 +1,12 @@
 package org.eclipse.cargotracker.interfaces.booking.facade.dto;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CargoStatus {
+public class CargoStatus implements Serializable {
+
+  private static final long serialVersionUID = 1L;
 
   private final String trackingId;
   private final String destination;
@@ -14,14 +17,14 @@ public class CargoStatus {
   private final List<TrackingEvents> events;
 
   public CargoStatus(
-      String trackigId,
+      String trackingId,
       String destination,
       String statusText,
       boolean misdirected,
       String eta,
       String nextExpectedActivity,
       List<TrackingEvents> handlingEvents) {
-    this.trackingId = trackigId;
+    this.trackingId = trackingId;
     this.destination = destination;
     this.statusText = statusText;
     this.misdirected = misdirected;

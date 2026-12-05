@@ -7,7 +7,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.List;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 
 /**
@@ -24,7 +24,7 @@ import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 @RequestScoped
 public class ListCargo {
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
 
   private List<CargoRoute> notRoutedCargos;
   private List<CargoRoute> routedUnclaimedCargos;
@@ -32,7 +32,7 @@ public class ListCargo {
 
   @PostConstruct
   public void init() {
-    List<CargoRoute> cargos = bookingServiceFacade.listAllCargos();
+    List<CargoRoute> cargos = cargoQueryFacade.listAllCargos();
     notRoutedCargos = cargos.stream().filter(route -> !route.isRouted()).collect(toList());
     routedUnclaimedCargos =
         cargos.stream().filter(route -> route.isRouted() && !route.isClaimed()).collect(toList());

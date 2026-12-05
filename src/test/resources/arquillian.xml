@@ -11,6 +11,7 @@
       <property name="randomHttpPort">false</property>
       <property name="autoBindHttp">false</property>
       <property name="extraMicroOptions">--port 9090 --contextroot cargo-tracker-test</property>
+      <property name="cmdOptions">-javaagent:target/jacoco-agent.jar=output=tcpserver,address=127.0.0.1,port=6300,dumponexit=false,sessionid=payara-micro</property>
     </configuration>
   </container>
   <container qualifier="glassfish">

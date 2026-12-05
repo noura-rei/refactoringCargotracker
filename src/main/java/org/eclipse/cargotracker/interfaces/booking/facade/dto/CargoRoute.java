@@ -1,9 +1,7 @@
 package org.eclipse.cargotracker.interfaces.booking.facade.dto;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.util.List;
-import org.eclipse.cargotracker.application.util.DateConverter;
 
 /** DTO for registering and routing a cargo. */
 public class CargoRoute implements Serializable {
@@ -19,13 +17,12 @@ public class CargoRoute implements Serializable {
   private final boolean claimed;
   private final Location lastKnownLocation;
   private final String transportStatus;
-  private String nextLocation;
 
   public CargoRoute(
       String trackingId,
       Location origin,
       Location finalDestination,
-      LocalDate arrivalDeadline,
+      String arrivalDeadline,
       boolean misrouted,
       boolean claimed,
       Location lastKnownLocation,
@@ -34,7 +31,7 @@ public class CargoRoute implements Serializable {
     this.trackingId = trackingId;
     this.origin = origin;
     this.finalDestination = finalDestination;
-    this.arrivalDeadline = DateConverter.toString(arrivalDeadline);
+    this.arrivalDeadline = arrivalDeadline;
     this.misrouted = misrouted;
     this.claimed = claimed;
     this.lastKnownLocation = lastKnownLocation;
@@ -105,9 +102,5 @@ public class CargoRoute implements Serializable {
   public String getTransportStatus() {
     // TODO [Clean Code] This needs to be a richer status, with a more readable description.
     return this.transportStatus;
-  }
-
-  public String getNextLocation() {
-    return this.nextLocation;
   }
 }

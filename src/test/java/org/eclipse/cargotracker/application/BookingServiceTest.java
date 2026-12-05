@@ -2,6 +2,7 @@ package org.eclipse.cargotracker.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.inject.Inject;
@@ -42,10 +43,6 @@ import org.eclipse.cargotracker.domain.model.voyage.Voyage;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageRepository;
 import org.eclipse.cargotracker.domain.service.RoutingService;
-import org.eclipse.cargotracker.domain.shared.AbstractSpecification;
-import org.eclipse.cargotracker.domain.shared.AndSpecification;
-import org.eclipse.cargotracker.domain.shared.NotSpecification;
-import org.eclipse.cargotracker.domain.shared.OrSpecification;
 import org.eclipse.cargotracker.domain.shared.Specification;
 import org.eclipse.cargotracker.infrastructure.logging.LoggerProducer;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaCargoRepository;
@@ -53,6 +50,8 @@ import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaHandlingEventR
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaLocationRepository;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaVoyageRepository;
 import org.eclipse.cargotracker.infrastructure.routing.ExternalRoutingService;
+import org.eclipse.cargotracker.infrastructure.routing.GraphTraversalClient;
+import org.eclipse.cargotracker.infrastructure.routing.TransitPathTranslator;
 import org.eclipse.pathfinder.api.GraphTraversalService;
 import org.eclipse.pathfinder.api.TransitEdge;
 import org.eclipse.pathfinder.api.TransitPath;
@@ -108,11 +107,7 @@ public class BookingServiceTest {
             .addClass(HandlingEvent.class)
             .addClass(Cargo.class)
             .addClass(RouteSpecification.class)
-            .addClass(AbstractSpecification.class)
             .addClass(Specification.class)
-            .addClass(AndSpecification.class)
-            .addClass(OrSpecification.class)
-            .addClass(NotSpecification.class)
             .addClass(Delivery.class)
             .addClass(TransportStatus.class)
             .addClass(HandlingActivity.class)
@@ -130,6 +125,7 @@ public class BookingServiceTest {
             .addClass(RoutingService.class)
             // Application layer components
             .addClass(DefaultBookingService.class)
+            .addClass(CargoNotFoundException.class) // new
             .addClass(DateConverter.class)
             .addClass(RestConfiguration.class)
             // Infrastructure layer components.
@@ -138,6 +134,8 @@ public class BookingServiceTest {
             .addClass(JpaHandlingEventRepository.class)
             .addClass(JpaLocationRepository.class)
             .addClass(ExternalRoutingService.class)
+            .addClass(GraphTraversalClient.class)
+            .addClass(TransitPathTranslator.class)
             .addClass(LoggerProducer.class)
             // Interface components
             .addClass(TransitPath.class)
@@ -284,5 +282,15 @@ public class BookingServiceTest {
     assertEquals(Delivery.NO_ACTIVITY, cargo.getDelivery().getNextExpectedActivity());
     assertFalse(cargo.getDelivery().isUnloadedAtDestination());
     assertEquals(RoutingStatus.MISROUTED, cargo.getDelivery().getRoutingStatus());
+  }
+
+  @Test
+  @Order(6)
+  public void testChangeDestinationOfUnknownCargo() {
+    TrackingId unknown = new TrackingId("UNKNOWN-ID");
+
+    assertThrows(
+        CargoNotFoundException.class,
+        () -> bookingService.changeDestination(unknown, new UnLocode("FIHEL")));
   }
 }
