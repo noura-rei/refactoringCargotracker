@@ -13,7 +13,6 @@ import org.eclipse.cargotracker.domain.model.voyage.SampleVoyages;
 public class HandlingEventServiceTest {
 
   private DefaultHandlingEventService service;
-  //	private ApplicationEvents applicationEvents;
   //	private CargoRepository cargoRepository;
   //	private VoyageRepository voyageRepository;
   //	private HandlingEventRepository handlingEventRepository;
@@ -28,17 +27,14 @@ public class HandlingEventServiceTest {
     //        voyageRepository = createMock(VoyageRepository.class);
     //        handlingEventRepository = createMock(HandlingEventRepository.class);
     //        locationRepository = createMock(LocationRepository.class);
-    //        applicationEvents = createMock(ApplicationEvents.class);
     //        HandlingEventFactory handlingEventFactory = new HandlingEventFactory(
     //                cargoRepository, voyageRepository, locationRepository);
     //        service = new DefaultHandlingEventService(handlingEventRepository,
-    // applicationEvents,
     // handlingEventFactory);
   }
 
   protected void tearDown() throws Exception {
     //        verify(cargoRepository, voyageRepository, handlingEventRepository,
-    // applicationEvents);
   }
 
   public void testRegisterEvent() throws Exception {
@@ -48,10 +44,8 @@ public class HandlingEventServiceTest {
     //        expect(locationRepository.find(SampleLocations.STOCKHOLM.getUnLocode()))
     //                .andReturn(SampleLocations.STOCKHOLM);
     //        handlingEventRepository.store(isA(HandlingEvent.class));
-    //        applicationEvents.cargoWasHandled(isA(HandlingEvent.class));
 
     //        replay(cargoRepository, voyageRepository, handlingEventRepository,
-    //                locationRepository, applicationEvents);
 
     service.registerHandlingEvent(
         LocalDateTime.now(),

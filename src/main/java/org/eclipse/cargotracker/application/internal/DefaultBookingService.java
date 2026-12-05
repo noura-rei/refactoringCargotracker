@@ -44,8 +44,8 @@ public class DefaultBookingService implements BookingService {
   public TrackingId bookNewCargo(
       UnLocode originUnLocode, UnLocode destinationUnLocode, LocalDate arrivalDeadline) {
     TrackingId trackingId = cargoRepository.nextTrackingId();
-    Location origin = locationRepository.find(originUnLocode);
-    Location destination = locationRepository.find(destinationUnLocode);
+    Location origin = findLocation(originUnLocode);
+    Location destination = findLocation(destinationUnLocode);
     RouteSpecification routeSpecification =
         new RouteSpecification(origin, destination, arrivalDeadline);
 
@@ -88,7 +88,7 @@ public class DefaultBookingService implements BookingService {
   @Override
   public void changeDestination(TrackingId trackingId, UnLocode unLocode) {
     Cargo cargo = loadCargo(trackingId);
-    Location newDestination = locationRepository.find(unLocode);
+    Location newDestination = findLocation(unLocode);
     cargo.changeDestination(newDestination);
     cargoRepository.store(cargo);
     logger.log(
@@ -106,5 +106,13 @@ public class DefaultBookingService implements BookingService {
         Level.INFO,
         "Changed deadline for cargo {0} to {1}",
         new Object[] {trackingId, newDeadline});
+  }
+
+  private Location findLocation(UnLocode unLocode) {
+    Location location = locationRepository.find(unLocode);
+    if (location == null) {
+      throw new IllegalArgumentException("Unknown location UN/LOCODE: " + unLocode);
+    }
+    return location;
   }
 }

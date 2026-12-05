@@ -1,6 +1,10 @@
 package org.eclipse.cargotracker.interfaces.booking.facade.dto;
 
-public class TrackingEvents {
+import java.io.Serializable;
+
+public class TrackingEvents implements Serializable {
+
+  private static final long serialVersionUID = 1L;
 
   private final boolean expected;
   private final String description;

@@ -6,7 +6,8 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.time.LocalDate;
 import org.eclipse.cargotracker.application.util.DateConverter;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoBookingFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 import org.primefaces.PrimeFaces;
 
@@ -26,7 +27,8 @@ public class ChangeArrivalDeadline implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoBookingFacade cargoBookingFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
 
   private String trackingId;
   private CargoRoute cargo;
@@ -53,12 +55,12 @@ public class ChangeArrivalDeadline implements Serializable {
   }
 
   public void load() {
-    cargo = bookingServiceFacade.loadCargoForRouting(trackingId);
+    cargo = cargoQueryFacade.loadCargoForRouting(trackingId);
     arrivalDeadline = DateConverter.toDate(cargo.getArrivalDeadline());
   }
 
   public void changeArrivalDeadline() {
-    bookingServiceFacade.changeDeadline(trackingId, arrivalDeadline);
+    cargoBookingFacade.changeDeadline(trackingId, arrivalDeadline);
     PrimeFaces.current().dialog().closeDynamic("DONE");
   }
 }

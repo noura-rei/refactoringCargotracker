@@ -11,7 +11,8 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoBookingFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.Location;
 import org.primefaces.PrimeFaces;
 
@@ -33,7 +34,8 @@ public class Booking implements Serializable {
 
   private static final long MIN_JOURNEY_DURATION = 1; // Journey should be 1 day minimum.
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoBookingFacade cargoBookingFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
   @Inject private FacesContext context;
 
   private LocalDate today = null;
@@ -51,7 +53,7 @@ public class Booking implements Serializable {
   @PostConstruct
   public void init() {
     today = LocalDate.now();
-    locations = bookingServiceFacade.listShippingLocations();
+    locations = cargoQueryFacade.listShippingLocations();
   }
 
   public List<Location> getLocations() {
@@ -151,7 +153,7 @@ public class Booking implements Serializable {
 
   public String register() {
     if (!originUnlocode.equals(destinationUnlocode)) {
-      bookingServiceFacade.bookNewCargo(originUnlocode, destinationUnlocode, arrivalDeadline);
+      cargoBookingFacade.bookNewCargo(originUnlocode, destinationUnlocode, arrivalDeadline);
     } else {
       // UI now prevents from selecting same origin/destination
       FacesMessage message = new FacesMessage("Origin and destination cannot be the same.");

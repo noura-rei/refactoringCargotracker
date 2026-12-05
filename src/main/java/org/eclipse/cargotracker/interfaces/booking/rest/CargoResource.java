@@ -16,7 +16,8 @@ import jakarta.ws.rs.core.Response;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.List;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoBookingFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 
 /**
@@ -27,19 +28,18 @@ import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
  *   <li>POST /rest/cargos : book a cargo, body {"origin": "SESTO", "destination": "FIHEL",
  *       "arrivalDeadline": "2027-03-03"}, answers 201 {"trackingId": "..."}
  * </ul>
- *
- * It only delegates to the existing BookingServiceFacade, like the web pages do.
  */
 @Stateless
 @Path("/cargos")
 public class CargoResource {
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
+  @Inject private CargoBookingFacade cargoBookingFacade;
 
   @GET
   @Produces(MediaType.APPLICATION_JSON)
   public List<CargoRoute> listCargos() {
-    return bookingServiceFacade.listAllCargos();
+    return cargoQueryFacade.listAllCargos();
   }
 
   @POST
@@ -50,8 +50,7 @@ public class CargoResource {
     try {
       LocalDate deadline = LocalDate.parse(request.getArrivalDeadline());
       String trackingId =
-          bookingServiceFacade.bookNewCargo(
-              request.getOrigin(), request.getDestination(), deadline);
+          cargoBookingFacade.bookNewCargo(request.getOrigin(), request.getDestination(), deadline);
       return Response.status(Response.Status.CREATED).entity(new BookedCargo(trackingId)).build();
     } catch (DateTimeException | IllegalArgumentException e) {
       return Response.status(Response.Status.BAD_REQUEST)
@@ -99,7 +98,7 @@ public class CargoResource {
     }
   }
 
-  /** JSON answer of a successful booking. */
+  /** JSON answer of a successful request. */
   public static class BookedCargo {
 
     private String trackingId;

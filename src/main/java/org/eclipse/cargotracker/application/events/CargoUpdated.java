@@ -1,4 +1,4 @@
-package org.eclipse.cargotracker.infrastructure.events.cdi;
+package org.eclipse.cargotracker.application.events;
 
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.PARAMETER;

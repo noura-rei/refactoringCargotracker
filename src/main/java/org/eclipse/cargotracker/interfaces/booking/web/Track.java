@@ -6,7 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoStatus;
 
 /**
@@ -25,7 +25,7 @@ public class Track implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
 
   private List<String> trackingIds;
   private String trackingId;
@@ -49,10 +49,10 @@ public class Track implements Serializable {
 
   @PostConstruct
   public void init() {
-    trackingIds = bookingServiceFacade.listAllTrackingIds();
+    trackingIds = cargoQueryFacade.listAllTrackingIds();
   }
 
   public void onTrackById() {
-    cargo = bookingServiceFacade.loadCargoForTracking(this.trackingId);
+    cargo = cargoQueryFacade.loadCargoForTracking(this.trackingId);
   }
 }

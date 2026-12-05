@@ -6,7 +6,8 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoBookingFacade;
+import org.eclipse.cargotracker.interfaces.booking.facade.CargoQueryFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRoute;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.Location;
 import org.primefaces.PrimeFaces;
@@ -27,7 +28,8 @@ public class ChangeDestination implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
-  @Inject private BookingServiceFacade bookingServiceFacade;
+  @Inject private CargoBookingFacade cargoBookingFacade;
+  @Inject private CargoQueryFacade cargoQueryFacade;
 
   private String trackingId;
   private CargoRoute cargo;
@@ -74,12 +76,12 @@ public class ChangeDestination implements Serializable {
   }
 
   public void load() {
-    locations = bookingServiceFacade.listShippingLocations();
-    cargo = bookingServiceFacade.loadCargoForRouting(trackingId);
+    locations = cargoQueryFacade.listShippingLocations();
+    cargo = cargoQueryFacade.loadCargoForRouting(trackingId);
   }
 
   public void changeDestination() {
-    bookingServiceFacade.changeDestination(trackingId, destinationUnlocode);
+    cargoBookingFacade.changeDestination(trackingId, destinationUnlocode);
     // PF.current().dialog().closeDynamic("DONE");
     PrimeFaces.current().dialog().closeDynamic("DONE");
     // RequestContext.getCurrentInstance().closeDialog("DONE");

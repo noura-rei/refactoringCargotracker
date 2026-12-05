@@ -2,12 +2,6 @@ package org.eclipse.cargotracker.infrastructure.messaging.jms;
 
 import jakarta.ejb.ActivationConfigProperty;
 import jakarta.ejb.MessageDriven;
-import jakarta.inject.Inject;
-import jakarta.jms.JMSException;
-import jakarta.jms.Message;
-import jakarta.jms.MessageListener;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @MessageDriven(
     activationConfig = {
@@ -18,17 +12,10 @@ import java.util.logging.Logger;
           propertyName = "destinationLookup",
           propertyValue = "java:app/jms/DeliveredCargoQueue")
     })
-public class DeliveredCargoConsumer implements MessageListener {
-
-  @Inject private Logger logger;
+public class DeliveredCargoConsumer extends AbstractCargoMessageConsumer {
 
   @Override
-  public void onMessage(Message message) {
-    try {
-      logger.log(
-          Level.INFO, "Cargo with tracking ID {0} delivered.", message.getBody(String.class));
-    } catch (JMSException ex) {
-      logger.log(Level.WARNING, "Error processing message.", ex);
-    }
+  protected String logMessage() {
+    return "Cargo with tracking ID {0} delivered.";
   }
 }
