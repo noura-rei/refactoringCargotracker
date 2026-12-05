@@ -9,15 +9,18 @@ import javafx.stage.Stage;
 import org.eclipse.cargotracker.javafx.controller.BookCargoController;
 import org.eclipse.cargotracker.javafx.model.CargoListModel;
 import org.eclipse.cargotracker.javafx.service.CargoService;
-import org.eclipse.cargotracker.javafx.service.InMemoryCargoService;
+import org.eclipse.cargotracker.javafx.service.RestCargoService;
 
 /** Composition root: the only place that knows which implementations are used. */
 public class App extends Application {
 
   @Override
   public void start(Stage stage) throws IOException {
-    // Switch to: new RestCargoService("http://localhost:8080/cargo-tracker/rest") once implemented.
-    CargoService service = new InMemoryCargoService();
+    String apiUrl =
+        System.getenv()
+            .getOrDefault(
+                "CARGO_TRACKER_API_URL", "http://localhost:8080/cargo-tracker/rest");
+    CargoService service = new RestCargoService(apiUrl);
     CargoListModel model = new CargoListModel();
 
     FXMLLoader loader =
