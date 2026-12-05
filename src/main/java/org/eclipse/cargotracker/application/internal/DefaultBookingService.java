@@ -26,6 +26,20 @@ public class DefaultBookingService implements BookingService {
   @Inject private RoutingService routingService;
   @Inject private Logger logger;
 
+  public DefaultBookingService() {}
+
+  // Used by unit tests only
+  DefaultBookingService(
+      CargoRepository cargoRepository,
+      LocationRepository locationRepository,
+      RoutingService routingService,
+      Logger logger) {
+    this.cargoRepository = cargoRepository;
+    this.locationRepository = locationRepository;
+    this.routingService = routingService;
+    this.logger = logger;
+  }
+
   @Override
   public TrackingId bookNewCargo(
       UnLocode originUnLocode, UnLocode destinationUnLocode, LocalDate arrivalDeadline) {
